@@ -1,6 +1,6 @@
 # Independent evaluation for v1.3.0-jsen
 
-This exploratory evaluation used [PhysioNet EEGMAT v1.0.0 and OpenNeuro
+This frozen independent evaluation used [PhysioNet EEGMAT v1.0.0 and OpenNeuro
 ds003490 v1.1.0](DATA_SOURCES_AND_LICENSES.md). The strict-local estimator
 (A0) and AT remained at `4cd07fb`. The [CA rules](CONFIDENCE_ADAPTIVE_SPEC.md)
 were fixed before evaluating these cohorts. The package includes summary
@@ -46,9 +46,20 @@ bootstrap draws. ROC and average precision used 2,000 participant resamples.
 
 - At 30 s A0 and CA reached 80.03% and 80.07% attenuation. Mean off-blink
   RRMSE fell from 0.0892 to 0.0487 (CA minus A0 −0.0405, 95% CI
-  −0.0589 to −0.0234, Holm p = 0.00353). Whole-record RRMSE rose from
-  0.3934 to 0.4150 and peak-window low-frequency RMSE rose by 3.675 µV.
-  At 10 s CA reached 74.99%, below the 80% target. See the
+  −0.0589 to −0.0234, Holm p = 0.00353; 22/35 pairs lower). Whole-record RRMSE
+  was 0.4150 vs. 0.3934 (Holm p = 1.0) and peak-window low-frequency RMSE rose
+  by 3.675 µV (35/35 pairs higher). On I-30s at 80%, CA vs. NoP2 off-blink RRMSE
+  was non-significant (0.0487 vs. 0.0523, CA lower in 11/35 pairs, Holm p = 1.0;
+  see [paired_controller_ablation_tests.csv](../results/independent_core/paired_controller_ablation_tests.csv)),
+  whereas NoP2 loses 147 matched natural events and −34.8 pp at K = 12. At 10 s
+  CA reached 74.99%, below the 80% target. Because frozen TCN (69.7%) and
+  continuous-block STMS (72.8%) missed 80% natively, strictly matched 70%
+  results are tabulated in
+  [i30s_matched70_90_summary.csv](../results/independent_core/i30s_matched70_90_summary.csv)
+  and
+  [recent_baselines_2024_2025/i30s_matched70_90_summary.csv](../results/recent_baselines_2024_2025/i30s_matched70_90_summary.csv)
+  (CA 0.0426 vs. TCN 0.0791, −46.1%, Holm p = 1.8e-4; vs. STMS 0.3906, −89.1%,
+  Holm p = 4.7e-10). See the
   [paired tests](../results/independent_core/i30s_paired_tests.csv).
 - At native strength, 194/214 CA controls and 190/214 A0 controls met the
   unchanged criterion. Across all 36 natural recordings at ±100 ms, CA
@@ -56,7 +67,12 @@ bootstrap draws. ROC and average precision used 2,000 participant resamples.
   Pooled precision increased from 0.860 to 0.889 and pooled F1 fell from
   0.754 to 0.747. Participant-level tests use separate subject means.
   The [QC subset](../results/independent_natural/inat_ca_roc_summary.csv)
-  had AUROC 0.864. VEOG peaks are proxy events and the score ranks reliability.
+  (n = 34) had AUROC 0.864 (all 36 subjects: AUROC 0.764). Both the 6-bin
+  reliability grid ([inat_ca_reliability_bins.csv](../results/independent_natural/inat_ca_reliability_bins.csv),
+  strictly monotonic) and the locked controller-decision strata
+  ([inat_ca_lock_bins.csv](../results/independent_natural/inat_ca_lock_bins.csv),
+  83.3% / 82.8% plateau inside overlapping 95% CIs) are included. VEOG peaks
+  are proxy events and the score ranks reliability.
 - Disjoint target Fz RMSE was 16.13 µV for input, 10.72 for A0 and 11.21
   for CA. The [ablation tables](../results/stratified_ablation/) separate
   the archived and independent designs by count, shape consistency and
@@ -73,13 +89,13 @@ TCN waveform mean, VME-DWT L4, author MATLAB VME-DWT, MCA and FBSE-EWT-LPATV.
 The MATLAB routine returned 1,800 of 2,000 samples at 10 s and was excluded
 there. Single-core timings apply to the measured implementations and hardware.
 
-The extension's “zero-leakage” wording refers only to the audited fold IDs.
 The feasibility audit found no exact copy in the new panels, but two short
 intervals (0.79 and 0.63 s) correlated strongly with Klados row 87.
-Cross-dataset identity independence remains unverified. Donor, natural and
-ERP panels share recordings. BIDS lists VEOG units as `n/a` and the physical
-gain is unknown. Interpret VEOG in native units and avoid absolute voltage
-claims for that channel. These limitations preclude a confirmatory claim.
+Cross-dataset identity independence remains unverified. I-Nat, I-ERP, and
+paired ocular donors share 34 of 36 ds003490 recordings (all 36 between I-Nat
+and I-ERP, with two low-QC VEOG donors replaced for paired synthesis). BIDS
+lists VEOG units as `n/a` and the physical gain is unknown. Interpret VEOG in
+nominal EEGLAB units and avoid absolute voltage claims for that channel.
 
 ## File integrity
 

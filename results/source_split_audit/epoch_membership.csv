@@ -21,7 +21,7 @@ epoch,split,has_train_overlap,has_any_overlap
 19,validation,False,False
 20,validation,False,False
 21,validation,False,False
-22,validation,False,False
+22,validation,True,True
 23,train,False,False
 24,train,False,False
 25,validation,False,False
@@ -50,7 +50,7 @@ epoch,split,has_train_overlap,has_any_overlap
 48,train,False,False
 49,train,False,False
 50,train,False,False
-51,validation,False,False
+51,validation,True,True
 52,train,False,False
 53,validation,False,False
 54,validation,False,False
@@ -236,7 +236,7 @@ epoch,split,has_train_overlap,has_any_overlap
 234,train,False,False
 235,train,False,False
 236,train,False,False
-237,validation,False,False
+237,validation,True,True
 238,train,False,False
 239,validation,False,False
 240,train,False,False

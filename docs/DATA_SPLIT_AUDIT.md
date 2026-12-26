@@ -42,50 +42,65 @@
   selection and the calibration epochs for training. Neither half is a fully
   pristine holdout for all methods.
 
-## 4. New finding: exact overlapping windows across the split
+## 4. Bidirectional finding: exact overlapping windows across the split
 
 The audit (`experiments/data_split/audit_300_epochs.py`) computes the maximum
-normalised cross-correlation between every pair of clean epochs over lags with
-at least 0.5 s of overlap (FFT; direct verification on the overlapping
-segments). Twelve pairs are exact shifted copies: the maximum absolute
-difference of the mean-removed overlapping segments is ~1e-15.
+normalised cross-correlation between every pair of clean epochs over both
+positive and negative lags with at least 0.5 s of overlap (FFT; direct
+verification on the overlapping segments). Twenty-three pairs are exact shifted
+copies: the maximum absolute difference of the mean-removed overlapping
+segments is ~1e-15 (8.7% to 98.3% of the 2,000-sample length).
 
 | pair | lag (ms) | overlap (%) | split |
-| --- | --- | --- | --- |
-| 211–283 | 5435 | 45.6 | train–validation |
-| 3–160 | 5000 | 50.0 | validation–train |
-| 38–224 | 5345 | 46.5 | train–validation |
-| 66–120 | 3580 | 64.2 | train–validation |
+| --- | ---: | ---: | --- |
+| 51–259 | -2025 | 79.8 | validation–train |
+| 22–278 | -3000 | 70.0 | validation–train |
 | 115–172 | 3080 | 69.2 | train–validation |
-| 126–173 | 6800 | 32.0 | train–validation |
+| 66–120 | 3580 | 64.2 | train–validation |
 | 211–295 | 3655 | 63.5 | train–validation |
+| 3–160 | 5000 | 50.0 | validation–train |
+| 38–224 | 5345 | 46.6 | train–validation |
+| 211–283 | 5435 | 45.7 | train–validation |
 | 260–279 | 5520 | 44.8 | train–validation |
-| 55–254 | 175 | 98.2 | train–train |
-| 60–135 | 5785 | 42.1 | validation–validation |
+| 126–173 | 6800 | 32.0 | train–validation |
+| 172–186 | -9030 | 9.7 | validation–train |
+| 228–237 | -9135 | 8.7 | train–validation |
+| 55–254 | 175 | 98.3 | train–train |
+| 283–295 | -1780 | 82.2 | validation–validation |
+| 169–265 | 1795 | 82.1 | validation–validation |
+| 75–272 | -1925 | 80.8 | train–train |
+| 236–247 | -2890 | 71.1 | train–train |
 | 116–235 | 4020 | 59.8 | train–train |
-| 169–265 | 1795 | 82.0 | validation–validation |
+| 157–275 | -5495 | 45.1 | train–train |
+| 60–135 | 5785 | 42.2 | validation–validation |
+| 115–186 | -5950 | 40.5 | train–train |
+| 57–189 | -7155 | 28.5 | train–train |
+| 59–208 | -8890 | 11.1 | train–train |
 
 Consequences:
 
-- 8 of 150 validation epochs (5.3%) share an exact overlapping segment with a
-  training epoch: indices 3, 120, 172, 173, 224, 279, 283, 295.
-- 12 of 150 validation epochs (8.0%) are in some overlap pair (the above plus
-  60, 135, 169, 265).
+- 12 pairs cross between train and validation, involving 11 of 150 validation
+  epochs (7.3%): indices 3, 22, 51, 120, 172, 173, 224, 237, 279, 283, 295.
+- 8 pairs lie within train and 3 pairs lie within validation, yielding 15 of
+  150 validation epochs (10.0%) in any overlap pair (the above plus 60, 135,
+  169, 265).
 
 Descriptive per-epoch RMSE of the affected vs unaffected validation epochs
-(8 vs 142 epochs, from `results/source_split_audit/summary.json`; no
+(11 vs 139 epochs, from `results/source_split_audit/summary.json`; no
 inference):
 
-| method | affected (n=8) | other (n=142) |
+| method | affected (n=11) | other (n=139) |
 | --- | --- | --- |
-| CESS-BLR (Final) | 4.161 uV | 4.203 uV |
-| TCN S1 10s | 3.916 uV | 3.674 uV |
-| VME-DWT (fixed L4) | 10.829 uV | 10.025 uV |
-| Noisy input | 34.297 uV | 31.672 uV |
+| CESS-BLR (Final) | 3.992 uV | 4.217 uV |
+| TCN S1 10s | 3.771 uV | 3.680 uV |
+| VME-DWT (fixed L4) | 10.530 uV | 10.031 uV |
+| Noisy input | 33.729 uV | 31.660 uV |
 
 The direction is not uniform and the affected subset is small; this table is
-descriptive only. The factual point is that "independent validation" is not
-supported for this split.
+descriptive only. Excluding the 11 cross-split validation epochs or all 15
+overlapping validation epochs at the 80% target keeps the off-blink RRMSE
+reduction over TCN at 65.6% and 65.2% (vs. 67.4% on all 150 epochs). The
+factual point is that "independent validation" is not supported for this split.
 
 ## 5. What remains unknown
 
@@ -97,16 +112,17 @@ supported for this split.
 ## 6. Recommended wording
 
 Describe the 150/150 split as a **retrospective epoch-level random split** and
-state the verified overlap (8 of 150 validation epochs share an exact segment
-with a training epoch). Do not claim subject-level independence or "unseen
-recordings". For a clean sensitivity analysis, exclude the 12 overlap pairs or
-the 8 cross-split epochs from validation and repeat the headline comparison.
+state the verified bidirectional overlap (23 pairs overall; 12 cross-split
+pairs involving 11 of 150 validation epochs; 15 validation epochs in any
+overlap pair). Do not claim subject-level independence or "unseen recordings".
+For sensitivity analysis, exclude the 11 cross-split validation epochs and all
+15 overlapping validation epochs and repeat the headline comparison.
 
 ## 7. Files
 
 - `results/source_split.json` — frozen partition.
-- `results/source_split_audit/overlap_pairs.csv` — 12 verified pairs.
+- `results/source_split_audit/overlap_pairs.csv` — 23 verified bidirectional pairs.
 - `results/source_split_audit/epoch_membership.csv` — epoch -> split and overlap
   flags.
 - `results/source_split_audit/summary.json` — counts, metrics, limitations.
-- `experiments/data_split/audit_300_epochs.py` — reproducible audit.
+- `experiments/data_split/audit_300_epochs.py` — reproducible bidirectional audit.

@@ -75,31 +75,54 @@ def main():
     clean = np.load(CLEAN).astype(float)
     assert clean.ndim == 2 and clean.shape[1] == 2000, clean.shape
     n = clean.shape[1]
+    nfft = 1 << (2 * n - 1).bit_length()
     x = clean - clean.mean(axis=1, keepdims=True)
-    X = np.fft.rfft(x, 1 << (2 * n - 1).bit_length(), axis=1)
+    X = np.fft.rfft(x, nfft, axis=1)
     prefix = np.cumsum(x ** 2, axis=1)
     total = prefix[:, -1]
+    pos_lags = np.arange(n)
+    neg_lags = np.arange(1, n)  # k_neg corresponds to signed lag -k_neg
     pairs = []
     for i in range(len(x)):
-        corr = np.fft.irfft(X[i][None, :] * np.conj(X), len(X[0]) * 2 - 2, axis=1)[:, :n]
-        lag = np.arange(n)
-        ei = total[i] - np.r_[0, prefix[i, :-1]]
-        ej = prefix[:, n - 1 - lag]
-        r = np.abs(corr / np.sqrt(np.maximum(ei[None, :] * ej, 1e-30)))
-        r[:, 0] = 0.0
-        r[:, n - MIN_OVERLAP:] = 0.0
+        full = np.fft.irfft(X[i][None, :] * np.conj(X), nfft, axis=1)
+        # Positive lags: a[k:] vs b[:n-k]
+        c_pos = full[:, :n]
+        ei_pos = total[i] - np.r_[0.0, prefix[i, :-1]]
+        ej_pos = prefix[:, n - 1 - pos_lags]
+        r_pos = np.abs(c_pos / np.sqrt(np.maximum(ei_pos[None, :] * ej_pos, 1e-30)))
+        r_pos[:, 0] = 0.0
+        r_pos[:, n - MIN_OVERLAP + 1:] = 0.0
+        # Negative lags (-k): a[:n-k] vs b[k:]
+        c_neg = full[:, nfft - neg_lags]
+        ei_neg = prefix[i, n - 1 - neg_lags]
+        ej_neg = total[:, None] - np.hstack([np.zeros((len(x), 1)), prefix[:, :-1]])[:, neg_lags]
+        r_neg = np.abs(c_neg / np.sqrt(np.maximum(ei_neg[None, :] * ej_neg, 1e-30)))
+        r_neg[:, n - MIN_OVERLAP:] = 0.0
+
         for j in range(i + 1, len(x)):
-            k = int(np.argmax(r[j]))
-            if float(r[j, k]) > 0.99:
-                u = clean[i][k:] - clean[i][k:].mean()
-                v = clean[j][: n - k] - clean[j][: n - k].mean()
-                rc = direct(clean[i], clean[j], k)
+            kp = int(np.argmax(r_pos[j]))
+            vp = float(r_pos[j, kp])
+            kn_idx = int(np.argmax(r_neg[j]))
+            vn = float(r_neg[j, kn_idx])
+            if vp >= vn:
+                best_val, best_lag = vp, kp
+            else:
+                best_val, best_lag = vn, -(kn_idx + 1)
+            if best_val > 0.99:
+                if best_lag > 0:
+                    u = clean[i][best_lag:] - clean[i][best_lag:].mean()
+                    v = clean[j][: n - best_lag] - clean[j][: n - best_lag].mean()
+                else:
+                    u = clean[i][: n + best_lag] - clean[i][: n + best_lag].mean()
+                    v = clean[j][-best_lag:] - clean[j][-best_lag:].mean()
+                rc = direct(clean[i], clean[j], best_lag)
                 if abs(rc) >= THRESHOLD:
+                    ov = n - abs(best_lag)
                     pairs.append(dict(
-                        epoch_a=i, epoch_b=j, lag_samples=k,
-                        lag_ms=k * 5.0,
-                        overlap_samples=n - k,
-                        overlap_fraction=round((n - k) / n, 4),
+                        epoch_a=i, epoch_b=j, lag_samples=best_lag,
+                        lag_ms=best_lag * 5.0,
+                        overlap_samples=ov,
+                        overlap_fraction=round(ov / n, 4),
                         corr=rc,
                         max_abs_diff=float(np.max(np.abs(u - v))),
                         split_a=("train" if i in train else "validation"),
@@ -107,8 +130,8 @@ def main():
                         crosses_split=bool((i in train) != (j in train)),
                     ))
 
-    pair_df = pd.DataFrame(pairs).sort_values(["crosses_split", "corr"],
-                                              ascending=[False, False])
+    pair_df = pd.DataFrame(pairs).sort_values(["crosses_split", "overlap_samples", "epoch_a", "epoch_b"],
+                                              ascending=[False, False, True, True])
     pair_df.to_csv(OUT / "overlap_pairs.csv", index=False)
 
     membership = pd.DataFrame({

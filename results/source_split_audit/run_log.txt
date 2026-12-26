@@ -5,20 +5,25 @@
   "split_seed": 20261028,
   "split_reproduced": true,
   "partition_note": "random 150/150 permutation of the 300 epoch indices; subject metadata unavailable",
-  "overlap_pairs": 12,
-  "cross_split_pairs": 8,
+  "overlap_pairs": 23,
+  "cross_split_pairs": 12,
   "validation_epochs_with_train_overlap": [
     3,
+    22,
+    51,
     120,
     172,
     173,
     224,
+    237,
     279,
     283,
     295
   ],
   "validation_epochs_in_any_overlap": [
     3,
+    22,
+    51,
     60,
     120,
     135,
@@ -26,13 +31,14 @@
     172,
     173,
     224,
+    237,
     265,
     279,
     283,
     295
   ],
-  "n_validation_with_train_overlap": 8,
-  "n_validation_in_any_overlap": 12,
+  "n_validation_with_train_overlap": 11,
+  "n_validation_in_any_overlap": 15,
   "criteria": {
     "min_overlap_s": 0.5,
     "corr_threshold": 0.9999,
@@ -45,28 +51,28 @@
   ],
   "validation_metric_descriptives": {
     "CESS-BLR (Final)": {
-      "affected_n": 8,
-      "affected_rmse": 4.160565027758896,
-      "other_n": 142,
-      "other_rmse": 4.2026791420279945
+      "affected_n": 11,
+      "affected_rmse": 3.9922762244411043,
+      "other_n": 139,
+      "other_rmse": 4.216905898713627
     },
     "TCN S1 10s": {
-      "affected_n": 8,
-      "affected_rmse": 3.9162805511934984,
-      "other_n": 142,
-      "other_rmse": 3.6736645302075726
+      "affected_n": 11,
+      "affected_rmse": 3.770729943373328,
+      "other_n": 139,
+      "other_rmse": 3.6799466066324937
     },
     "VME-DWT (fixed L4, abs)": {
-      "affected_n": 8,
-      "affected_rmse": 10.828987346389514,
-      "other_n": 142,
-      "other_rmse": 10.024521791732164
+      "affected_n": 11,
+      "affected_rmse": 10.529866892330016,
+      "other_n": 139,
+      "other_rmse": 10.03083062864355
     },
     "Noisy input": {
-      "affected_n": 8,
-      "affected_rmse": 34.296997921058896,
-      "other_n": 142,
-      "other_rmse": 31.67195447658851
+      "affected_n": 11,
+      "affected_rmse": 33.72947539068652,
+      "other_n": 139,
+      "other_rmse": 31.66021071760063
     }
   }
 }

@@ -41,10 +41,17 @@ The CLI still defaults to `strict-local`.
 ## Independent evaluation in v1.3.0
 
 On 35 EEGMAT × ds003490 pairs at 30 s and approximately 80% attenuation,
-CA reduced mean off-blink RRMSE from 0.0892 to 0.0487. Whole-record RRMSE
-rose from 0.3934 to 0.4150. At 10 s CA reached only 74.99% attenuation.
-The evaluation is exploratory. See the [protocol and limitations](docs/INDEPENDENT_VALIDATION.md)
-before comparing methods or interpreting event matches.
+CA reduced mean off-blink RRMSE from 0.0892 to 0.0487 (−45.4%, Holm p = 0.0035)
+and 74.1% below polarity-symmetric FBLPF-ABOW (0.1882), while whole-record RRMSE
+was 0.4150 vs. 0.3934 (p = 1.0) and LF peak error rose by 3.68 uV. At 10 s CA
+attenuated 75.0% natively (missing 80%). Because frozen TCN (69.7%) and
+continuous-block STMS (72.8%) missed 80% natively, a strictly matched 70%
+comparison on I-30s verified 46.1% lower off-blink RRMSE than TCN (0.0426 vs.
+0.0791, Holm p = 1.8e-4) and 89.1% lower than STMS (0.3906, Holm p = 4.7e-10).
+On unseen natural ds003490 recordings, the locked score reached AUROC 0.864 on
+QC-valid subjects (n = 34; 0.764 across all 36). See the
+[protocol and limitations](docs/INDEPENDENT_VALIDATION.md) before comparing
+methods or interpreting event matches.
 
 [Core comparisons](figures/Fig_R1_Independent_Core_v2.pdf) ·
 [Confidence and correction](figures/Fig_R2_Confidence_Adaptive.pdf) ·
@@ -168,8 +175,11 @@ tests/               standalone unit and property tests
   not part of this public release; the curated tables in `results/` are its
   verified outputs.
 - The 300 semi-simulated epochs are a **random segment-level 150/150 split**,
-  not a subject-level split. An audit found 12 exact overlapping pairs, 8 of
-  which cross the development/validation boundary (8 of 150 validation epochs).
+  not a subject-level split. A bidirectional audit found 23 exact overlapping
+  pairs, 12 of which cross the development/validation boundary (11 of 150
+  validation epochs; 15 validation epochs in any overlap pair). Excluding all
+  11 cross-split epochs or all 15 overlapping epochs preserves the off-blink
+  RRMSE reduction over TCN (65.6% and 65.2%, vs. 67.4% on all 150 epochs).
   See `docs/DATA_SPLIT_AUDIT.md`.
 - The [original confidence analysis](docs/CONFIDENCE_ASSESSMENT.md) ranks
   events after fitting. Only the optional CA controller uses this ranking
@@ -194,4 +204,4 @@ override the licenses of the original datasets. Citation metadata is in
 `CITATION.cff`.
 
 Repository: `https://github.com/Goodenough886/CESS-BLR`  
-Submission tag: `v1.2.0-jsen`
+Release tag: `v1.3.0-jsen` (prior core submission tag `v1.2.0-jsen` retained in git history)
